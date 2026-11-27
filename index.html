@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate Countdowner</title>
+  <style>
+    :root {
+      --bg-app: #060911;
+      --bg-panel: rgba(15, 22, 36, 0.72);
+      --bg-card: rgba(22, 32, 50, 0.62);
+      --bg-card-hover: rgba(31, 45, 70, 0.78);
+      --bg-pill: rgba(36, 51, 78, 0.85);
+      --border: rgba(56, 189, 248, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --overdue: #f87171;
+      --overdue-soft: rgba(248, 113, 113, 0.15);
+      --overdue-border: rgba(248, 113, 113, 0.55);
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hover: #f1f5f9;
+      --bg-pill: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-secondary: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.4);
+      --overdue: #dc2626;
+      --overdue-soft: rgba(220, 38, 38, 0.1);
+      --overdue-border: rgba(220, 38, 38, 0.45);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Dark-Mode-Only Animated Cosmic Backdrop */
+    .dark-ambient {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .dark-ambient {
+      display: block;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 75% at 45% 50%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 45% 50%, #000 35%, transparent 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.45) 0%, transparent 70%);
+      top: -12%;
+      left: 8%;
+      animation: driftOne 22s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+      bottom: -14%;
+      left: 38%;
+      animation: driftTwo 28s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.3) 0%, transparent 70%);
+      top: 18%;
+      right: -6%;
+      animation: driftThree 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftOne {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(85px, 65px) scale(1.12); }
+    }
+
+    @keyframes driftTwo {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-90px, -55px) scale(0.95); }
+    }
+
+    @keyframes driftThree {
+      0% { transform: translate(0, 0) scale(0.96); }
+      100% { transform: translate(-55px, 75px) scale(1.08); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 16px 22px 20px;
+      gap: 16px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding-bottom: 4px;
+    }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .brand {
+      background: linear-gradient(90deg, #f8fafc 0%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    [data-theme="dark"] button {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    button:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #06121e;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* 70/30 Workspace Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2.35fr) minmax(320px, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Primary Focus Stage */
+    .main-stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 32px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    [data-theme="dark"] .main-stage,
+    [data-theme="dark"] .sidebar {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Dark-Mode Shimmer Line on Main Stage Top Border */
+    [data-theme="dark"] .main-stage::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), rgba(129, 140, 248, 0.85), transparent);
+      animation: borderSweep 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes borderSweep {
+      0% { left: -40%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+
+    .main-stage.is-overdue {
+      border-color: var(--overdue-border);
+    }
+
+    .main-stage.flash-alert {
+      border-color: var(--overdue);
+      box-shadow: 0 0 0 3px var(--overdue-soft), var(--shadow);
+    }
+
+    .main-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .main-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    [data-theme="dark"] .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .badge.overdue {
+      background: var(--overdue-soft);
+      color: var(--overdue);
+      border-color: var(--overdue-border);
+    }
+
+    /* Centered Hero Countdown */
+    .main-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .hero-seconds-block {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .hero-seconds-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(3.8rem, 8.2vw, 7.2rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .hero-seconds-value,
+    [data-theme="dark"] .hero-dhms-num {
+      text-shadow: 0 0 38px rgba(56, 189, 248, 0.24);
+    }
+
+    [data-theme="dark"] .main-stage.is-overdue .hero-seconds-value,
+    [data-theme="dark"] .main-stage.is-overdue .hero-dhms-num {
+      text-shadow: 0 0 38px rgba(248, 113, 113, 0.32);
+    }
+
+    .main-stage.is-overdue .hero-seconds-value,
+    .main-stage.is-overdue .hero-dhms-num {
+      color: var(--overdue);
+    }
+
+    .hero-seconds-unit {
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* Hero DHMS Mode (when swapped into center) */
+    .hero-dhms-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2vw, 24px);
+    }
+
+    .hero-dhms-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+    }
+
+    .hero-dhms-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(3rem, 6.4vw, 5.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .hero-dhms-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .hero-dhms-sep {
+      font-family: var(--font-mono);
+      font-size: clamp(2.2rem, 4.5vw, 4rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 22px;
+    }
+
+    /* Bottom-Left Secondary Box & Controls */
+    .main-lower {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .secondary-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .secondary-box.hidden {
+      display: none;
+    }
+
+    .conv-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 40px;
+    }
+
+    .conv-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.15;
+    }
+
+    .conv-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .conv-sep {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+    }
+
+    .mini-seconds-display {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .mini-seconds-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mini-seconds-unit {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .secondary-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secondary-controls button {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .secondary-controls button:hover {
+      color: var(--text-primary);
+    }
+
+    .main-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .deadline-stamp {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Right Sidebar: 4 Secondary Projects */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      min-height: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding: 0 2px;
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      backdrop-filter: none;
+    }
+
+    .segmented button.active {
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .queue-list {
+      display: grid;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .queue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      min-height: 0;
+    }
+
+    .queue-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    [data-theme="dark"] .queue-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14);
+    }
+
+    .queue-card.is-overdue {
+      border-color: var(--overdue-border);
+    }
+
+    .q-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .q-actions button {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+
+    .q-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .q-deadline-text {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .q-live-sec {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .queue-card.is-overdue .q-live-sec {
+      color: var(--overdue);
+    }
+
+    .q-live-conv {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .q-overdue-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--overdue);
+      background: var(--overdue-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    [data-theme="dark"] .modal-backdrop {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    [data-theme="dark"] .modal {
+      background: rgba(15, 22, 36, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tabs button {
+      border: none;
+      background: transparent;
+      padding: 6px;
+      font-size: 0.8rem;
+      backdrop-filter: none;
+    }
+
+    .mode-tabs button.active {
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .presets button {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      background: var(--bg-card);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .app {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .queue-list {
+        grid-template-rows: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dark Mode Ambient Layer -->
+  <div class="dark-ambient" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Ultimate Countdowner</div>
+      <div class="topbar-controls">
+        <button id="soundToggle" type="button">Sound: On</button>
+        <button id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left 70%: Primary Focus -->
+      <section id="mainStage" class="main-stage">
+        <div class="main-top">
+          <div class="title-group">
+            <h1 id="mainTitle" class="main-title">Primary Sprint Deliverable</h1>
+            <span id="mainBadge" class="badge">ACTIVE</span>
+          </div>
+          <button id="mainEditBtn" type="button">Edit</button>
+        </div>
+
+        <!-- Centered Primary Display -->
+        <div class="main-center">
+          <div id="heroSecondsView" class="hero-seconds-block">
+            <span id="mainRawSeconds" class="hero-seconds-value">100,000</span>
+            <span class="hero-seconds-unit">sec</span>
+          </div>
+
+          <div id="heroDhmsView" class="hero-dhms-block" style="display: none;">
+            <div class="hero-dhms-unit">
+              <span id="heroDays" class="hero-dhms-num">01</span>
+              <span class="hero-dhms-label">Days</span>
+            </div>
+            <span class="hero-dhms-sep">:</span>
+            <div class="hero-dhms-unit">
+              <span id="heroHours" class="hero-dhms-num">03</span>
+              <span class="hero-dhms-label">Hours</span>
+            </div>
+            <span class="hero-dhms-sep">:</span>
+            <div class="hero-dhms-unit">
+              <span id="heroMins" class="hero-dhms-num">46</span>
+              <span class="hero-dhms-label">Mins</span>
+            </div>
+            <span class="hero-dhms-sep">:</span>
+            <div class="hero-dhms-unit">
+              <span id="heroSecs" class="hero-dhms-num">40</span>
+              <span class="hero-dhms-label">Secs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Secondary Box + Controls + Target Deadline -->
+        <div class="main-lower">
+          <div class="secondary-bar">
+            <div id="secondaryBox" class="secondary-box">
+              <div id="miniDhmsContent" style="display: flex; align-items: center; gap: 12px;">
+                <div class="conv-unit">
+                  <span id="convDays" class="conv-num">01</span>
+                  <span class="conv-label">Days</span>
+                </div>
+                <span class="conv-sep">:</span>
+                <div class="conv-unit">
+                  <span id="convHours" class="conv-num">03</span>
+                  <span class="conv-label">Hours</span>
+                </div>
+                <span class="conv-sep">:</span>
+                <div class="conv-unit">
+                  <span id="convMins" class="conv-num">46</span>
+                  <span class="conv-label">Mins</span>
+                </div>
+                <span class="conv-sep">:</span>
+                <div class="conv-unit">
+                  <span id="convSecs" class="conv-num">40</span>
+                  <span class="conv-label">Secs</span>
+                </div>
+              </div>
+
+              <div id="miniSecondsContent" class="mini-seconds-display" style="display: none;">
+                <span id="miniRawSeconds" class="mini-seconds-num">100,000</span>
+                <span class="mini-seconds-unit">sec</span>
+              </div>
+            </div>
+
+            <div class="secondary-controls">
+              <button id="swapPrimaryBtn" type="button">Switch Display</button>
+              <button id="toggleSecondaryBtn" type="button">Hide Breakdown</button>
+            </div>
+          </div>
+
+          <div class="main-bottom">
+            <span>Target Deadline</span>
+            <span id="mainDeadlineText" class="deadline-stamp">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 30%: 4 Secondary Projects -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Queue (4)</span>
+          <div class="segmented" role="group" aria-label="Secondary display mode">
+            <button id="modeDeadlineBtn" class="active" type="button">Deadline</button>
+            <button id="modeLiveBtn" type="button">Live</button>
+          </div>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Project</h2>
+        <button id="closeModalBtn" type="button">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="projectNameInput">Project Title</label>
+        <input id="projectNameInput" type="text" maxlength="60" />
+      </div>
+
+      <div class="mode-tabs">
+        <button id="tabDateBtn" class="active" type="button">Target Date & Time</button>
+        <button id="tabDurationBtn" type="button">Duration (Seconds)</button>
+      </div>
+
+      <div id="dateFields" class="field">
+        <label for="datetimeInput">Deadline Date & Time</label>
+        <input id="datetimeInput" type="datetime-local" step="1" />
+      </div>
+
+      <div id="durationFields" class="field" style="display: none;">
+        <label for="secondsInput">Remaining Seconds</label>
+        <input id="secondsInput" type="number" min="1" step="1" placeholder="100000" />
+        <div class="presets">
+          <button type="button" data-sec="10000">10,000s</button>
+          <button type="button" data-sec="50000">50,000s</button>
+          <button type="button" data-sec="100000">100,000s</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelModalBtn" type="button">Cancel</button>
+        <button id="saveModalBtn" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ultimate_countdowner_v1";
+
+      function buildDefaultState() {
+        const now = Date.now();
+        return {
+          theme: "dark",
+          sound: true,
+          secondaryLive: false,
+          heroMode: "seconds",
+          showSecondaryBox: true,
+          projects: [
+            { id: "p1", title: "Primary Sprint Deliverable", targetMs: now + 100000 * 1000, alerted: false },
+            { id: "p2", title: "Dataset Validation & QA", targetMs: now + 185400 * 1000, alerted: false },
+            { id: "p3", title: "Research Paper Draft", targetMs: now + 342000 * 1000, alerted: false },
+            { id: "p4", title: "System Benchmark Run", targetMs: now + 518400 * 1000, alerted: false },
+            { id: "p5", title: "Final Review Submission", targetMs: now + 777600 * 1000, alerted: false }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.projects) || parsed.projects.length !== 5) {
+            return buildDefaultState();
+          }
+          if (!parsed.heroMode) parsed.heroMode = "seconds";
+          if (typeof parsed.showSecondaryBox !== "boolean") parsed.showSecondaryBox = true;
+          return parsed;
+        } catch (e) {
+          return buildDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let editingIndex = null;
+      let inputMode = "date";
+      let audioCtx = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function playChime() {
+        if (!state.sound) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.46);
+          });
+        } catch (e) {}
+      }
+
+      function formatNumber(n) {
+        return Math.abs(n).toLocaleString("en-US");
+      }
+
+      function pad2(n) {
+        return String(Math.floor(Math.abs(n))).padStart(2, "0");
+      }
+
+      function breakdownSeconds(totalSec) {
+        const abs = Math.abs(totalSec);
+        const days = Math.floor(abs / 86400);
+        const hours = Math.floor((abs % 86400) / 3600);
+        const mins = Math.floor((abs % 3600) / 60);
+        const secs = abs % 60;
+        return { days, hours, mins, secs };
+      }
+
+      function formatDeadline(ms) {
+        const d = new Date(ms);
+        return d.toLocaleString("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        });
+      }
+
+      function toDatetimeLocalValue(ms) {
+        const d = new Date(ms);
+        const yyyy = d.getFullYear();
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const hh = pad2(d.getHours());
+        const min = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}`;
+      }
+
+      // DOM References
+      const mainStage = document.getElementById("mainStage");
+      const mainTitle = document.getElementById("mainTitle");
+      const mainBadge = document.getElementById("mainBadge");
+
+      const heroSecondsView = document.getElementById("heroSecondsView");
+      const mainRawSeconds = document.getElementById("mainRawSeconds");
+      const heroDhmsView = document.getElementById("heroDhmsView");
+      const heroDays = document.getElementById("heroDays");
+      const heroHours = document.getElementById("heroHours");
+      const heroMins = document.getElementById("heroMins");
+      const heroSecs = document.getElementById("heroSecs");
+
+      const secondaryBox = document.getElementById("secondaryBox");
+      const miniDhmsContent = document.getElementById("miniDhmsContent");
+      const miniSecondsContent = document.getElementById("miniSecondsContent");
+      const miniRawSeconds = document.getElementById("miniRawSeconds");
+      const convDays = document.getElementById("convDays");
+      const convHours = document.getElementById("convHours");
+      const convMins = document.getElementById("convMins");
+      const convSecs = document.getElementById("convSecs");
+
+      const swapPrimaryBtn = document.getElementById("swapPrimaryBtn");
+      const toggleSecondaryBtn = document.getElementById("toggleSecondaryBtn");
+      const mainDeadlineText = document.getElementById("mainDeadlineText");
+
+      const queueList = document.getElementById("queueList");
+      const soundToggle = document.getElementById("soundToggle");
+      const themeToggle = document.getElementById("themeToggle");
+      const modeDeadlineBtn = document.getElementById("modeDeadlineBtn");
+      const modeLiveBtn = document.getElementById("modeLiveBtn");
+
+      function applyPreferences() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        themeToggle.textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+        soundToggle.textContent = state.sound ? "Sound: On" : "Sound: Off";
+        modeDeadlineBtn.classList.toggle("active", !state.secondaryLive);
+        modeLiveBtn.classList.toggle("active", state.secondaryLive);
+
+        const isSecondsHero = state.heroMode === "seconds";
+        heroSecondsView.style.display = isSecondsHero ? "flex" : "none";
+        heroDhmsView.style.display = isSecondsHero ? "none" : "flex";
+        miniDhmsContent.style.display = isSecondsHero ? "flex" : "none";
+        miniSecondsContent.style.display = isSecondsHero ? "none" : "flex";
+
+        secondaryBox.classList.toggle("hidden", !state.showSecondaryBox);
+        toggleSecondaryBtn.textContent = state.showSecondaryBox
+          ? (isSecondsHero ? "Hide Breakdown" : "Hide Seconds")
+          : (isSecondsHero ? "Show Breakdown" : "Show Seconds");
+        swapPrimaryBtn.textContent = isSecondsHero ? "Show D:H:M:S Main" : "Show Seconds Main";
+      }
+
+      function buildQueueCards() {
+        queueList.innerHTML = "";
+        for (let i = 1; i < state.projects.length; i++) {
+          const card = document.createElement("div");
+          card.className = "queue-card";
+          card.dataset.index = String(i);
+          card.innerHTML = `
+            <div class="q-top">
+              <span class="q-name"></span>
+              <div class="q-actions">
+                <button type="button" class="q-switch-btn">Switch</button>
+                <button type="button" class="q-edit-btn">Edit</button>
+              </div>
+            </div>
+            <div class="q-bottom"></div>
+          `;
+
+          card.addEventListener("click", (e) => {
+            if (e.target.closest(".q-edit-btn")) {
+              openEditModal(i);
+              return;
+            }
+            swapToMain(i);
+          });
+
+          queueList.appendChild(card);
+        }
+      }
+
+      function swapToMain(queueIndex) {
+        if (queueIndex < 1 || queueIndex >= state.projects.length) return;
+        const temp = state.projects[0];
+        state.projects[0] = state.projects[queueIndex];
+        state.projects[queueIndex] = temp;
+        saveState();
+        renderTick();
+      }
+
+      function renderTick() {
+        const now = Date.now();
+        let stateChanged = false;
+
+        // Primary Project (index 0)
+        const main = state.projects[0];
+        const mainDiffSec = Math.ceil((main.targetMs - now) / 1000);
+        const mainOverdue = mainDiffSec <= 0;
+
+        if (mainOverdue && !main.alerted) {
+          main.alerted = true;
+          stateChanged = true;
+          playChime();
+          mainStage.classList.add("flash-alert");
+          setTimeout(() => mainStage.classList.remove("flash-alert"), 1800);
+        }
+
+        mainTitle.textContent = main.title;
+        mainStage.classList.toggle("is-overdue", mainOverdue);
+        mainBadge.textContent = mainOverdue ? "OVERDUE" : "ACTIVE";
+        mainBadge.classList.toggle("overdue", mainOverdue);
+
+        if (mainOverdue) {
+          const elapsed = Math.floor((now - main.targetMs) / 1000);
+          const secFormatted = `+${formatNumber(elapsed)}`;
+          const b = breakdownSeconds(elapsed);
+          const dStr = `+${pad2(b.days)}`;
+          const hStr = pad2(b.hours);
+          const mStr = pad2(b.mins);
+          const sStr = pad2(b.secs);
+
+          mainRawSeconds.textContent = secFormatted;
+          miniRawSeconds.textContent = secFormatted;
+
+          heroDays.textContent = dStr;
+          heroHours.textContent = hStr;
+          heroMins.textContent = mStr;
+          heroSecs.textContent = sStr;
+
+          convDays.textContent = dStr;
+          convHours.textContent = hStr;
+          convMins.textContent = mStr;
+          convSecs.textContent = sStr;
+        } else {
+          const secFormatted = formatNumber(mainDiffSec);
+          const b = breakdownSeconds(mainDiffSec);
+          const dStr = pad2(b.days);
+          const hStr = pad2(b.hours);
+          const mStr = pad2(b.mins);
+          const sStr = pad2(b.secs);
+
+          mainRawSeconds.textContent = secFormatted;
+          miniRawSeconds.textContent = secFormatted;
+
+          heroDays.textContent = dStr;
+          heroHours.textContent = hStr;
+          heroMins.textContent = mStr;
+          heroSecs.textContent = sStr;
+
+          convDays.textContent = dStr;
+          convHours.textContent = hStr;
+          convMins.textContent = mStr;
+          convSecs.textContent = sStr;
+        }
+
+        mainDeadlineText.textContent = formatDeadline(main.targetMs);
+
+        // Secondary Queue Cards (indices 1..4)
+        const cards = queueList.children;
+        for (let i = 1; i < state.projects.length; i++) {
+          const proj = state.projects[i];
+          const card = cards[i - 1];
+          if (!card) continue;
+
+          const diffSec = Math.ceil((proj.targetMs - now) / 1000);
+          const isOverdue = diffSec <= 0;
+
+          if (isOverdue && !proj.alerted) {
+            proj.alerted = true;
+            stateChanged = true;
+            playChime();
+          }
+
+          card.classList.toggle("is-overdue", isOverdue);
+          card.querySelector(".q-name").textContent = proj.title;
+
+          const bottom = card.querySelector(".q-bottom");
+          if (state.secondaryLive) {
+            if (isOverdue) {
+              const elapsed = Math.floor((now - proj.targetMs) / 1000);
+              const b = breakdownSeconds(elapsed);
+              bottom.innerHTML = `
+                <span class="q-live-sec">+${formatNumber(elapsed)}s</span>
+                <span class="q-live-conv">+${b.days}d ${pad2(b.hours)}h ${pad2(b.mins)}m ${pad2(b.secs)}s</span>
+              `;
+            } else {
+              const b = breakdownSeconds(diffSec);
+              bottom.innerHTML = `
+                <span class="q-live-sec">${formatNumber(diffSec)}s</span>
+                <span class="q-live-conv">${b.days}d ${pad2(b.hours)}h ${pad2(b.mins)}m ${pad2(b.secs)}s</span>
+              `;
+            }
+          } else {
+            bottom.innerHTML = `
+              <span class="q-deadline-text">${formatDeadline(proj.targetMs)}</span>
+              ${isOverdue ? '<span class="q-overdue-pill">Overdue</span>' : ""}
+            `;
+          }
+        }
+
+        if (stateChanged) saveState();
+      }
+
+      // Modal Controls
+      const editModalBackdrop = document.getElementById("editModalBackdrop");
+      const projectNameInput = document.getElementById("projectNameInput");
+      const secondsInput = document.getElementById("secondsInput");
+      const datetimeInput = document.getElementById("datetimeInput");
+      const tabDateBtn = document.getElementById("tabDateBtn");
+      const tabDurationBtn = document.getElementById("tabDurationBtn");
+      const dateFields = document.getElementById("dateFields");
+      const durationFields = document.getElementById("durationFields");
+
+      function setInputMode(mode) {
+        inputMode = mode;
+        tabDateBtn.classList.toggle("active", mode === "date");
+        tabDurationBtn.classList.toggle("active", mode === "duration");
+        dateFields.style.display = mode === "date" ? "flex" : "none";
+        durationFields.style.display = mode === "duration" ? "flex" : "none";
+      }
+
+      function openEditModal(index) {
+        editingIndex = index;
+        const proj = state.projects[index];
+        projectNameInput.value = proj.title;
+
+        const remSec = Math.max(1, Math.ceil((proj.targetMs - Date.now()) / 1000));
+        secondsInput.value = remSec;
+        datetimeInput.value = toDatetimeLocalValue(proj.targetMs);
+
+        setInputMode("date");
+        editModalBackdrop.classList.add("open");
+        projectNameInput.focus();
+      }
+
+      function closeEditModal() {
+        editModalBackdrop.classList.remove("open");
+        editingIndex = null;
+      }
+
+      document.getElementById("mainEditBtn").addEventListener("click", () => openEditModal(0));
+      document.getElementById("closeModalBtn").addEventListener("click", closeEditModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeEditModal);
+
+      editModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === editModalBackdrop) closeEditModal();
+      });
+
+      tabDateBtn.addEventListener("click", () => setInputMode("date"));
+      tabDurationBtn.addEventListener("click", () => setInputMode("duration"));
+
+      document.querySelectorAll(".presets button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          secondsInput.value = btn.dataset.sec;
+        });
+      });
+
+      document.getElementById("saveModalBtn").addEventListener("click", () => {
+        if (editingIndex === null) return;
+        const title = projectNameInput.value.trim() || `Project ${editingIndex + 1}`;
+        let newTargetMs = state.projects[editingIndex].targetMs;
+
+        if (inputMode === "duration") {
+          const secs = parseInt(secondsInput.value, 10);
+          if (!Number.isFinite(secs) || secs <= 0) {
+            secondsInput.focus();
+            return;
+          }
+          newTargetMs = Date.now() + secs * 1000;
+        } else {
+          const parsed = new Date(datetimeInput.value).getTime();
+          if (!Number.isFinite(parsed)) {
+            datetimeInput.focus();
+            return;
+          }
+          newTargetMs = parsed;
+        }
+
+        state.projects[editingIndex] = {
+          ...state.projects[editingIndex],
+          title,
+          targetMs: newTargetMs,
+          alerted: newTargetMs <= Date.now()
+        };
+
+        saveState();
+        renderTick();
+        closeEditModal();
+      });
+
+      swapPrimaryBtn.addEventListener("click", () => {
+        state.heroMode = state.heroMode === "seconds" ? "dhms" : "seconds";
+        saveState();
+        applyPreferences();
+      });
+
+      toggleSecondaryBtn.addEventListener("click", () => {
+        state.showSecondaryBox = !state.showSecondaryBox;
+        saveState();
+        applyPreferences();
+      });
+
+      soundToggle.addEventListener("click", () => {
+        state.sound = !state.sound;
+        saveState();
+        applyPreferences();
+      });
+
+      themeToggle.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyPreferences();
+      });
+
+      modeDeadlineBtn.addEventListener("click", () => {
+        state.secondaryLive = false;
+        saveState();
+        applyPreferences();
+        renderTick();
+      });
+
+      modeLiveBtn.addEventListener("click", () => {
+        state.secondaryLive = true;
+        saveState();
+        applyPreferences();
+        renderTick();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && editModalBackdrop.classList.contains("open")) {
+          closeEditModal();
+        }
+      });
+
+      applyPreferences();
+      buildQueueCards();
+      renderTick();
+      setInterval(renderTick, 250);
+    })();
+  </script>
+</body>
+</html>
